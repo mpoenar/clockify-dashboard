@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ME-Concept · CRM & Pontaj</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#0F1117;--bg2:#161B27;--bg3:#1E2535;--bg4:#252D3F;
+  --border:#2A3348;--border2:#334060;
+  --text:#E8EBF4;--text2:#8B95B0;--text3:#4A5568;
+  --blue:#4F8EF7;--blue2:#3B7AE8;--blue-glow:rgba(79,142,247,0.15);
+  --green:#34D399;--green2:#10B981;
+  --amber:#FBBF24;--red:#F87171;--purple:#A78BFA;
+  --radius:12px;--radius2:8px;
+  --font:'DM Sans',sans-serif;--mono:'DM Mono',monospace;
+}
+body{background:var(--bg);color:var(--text);font-family:var(--font);min-height:100vh;overflow-x:hidden}
+
+/* LAYOUT */
+.shell{display:flex;height:100vh}
+.sidebar{width:220px;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0}
+.main{flex:1;overflow-y:auto;display:flex;flex-direction:column}
+
+/* SIDEBAR */
+.logo{padding:24px 20px 20px;border-bottom:1px solid var(--border)}
+.logo-title{font-size:15px;font-weight:600;color:var(--text)}
+.logo-sub{font-size:11px;color:var(--text2);margin-top:2px}
+.logo-dot{display:inline-block;width:8px;height:8px;background:var(--green);border-radius:50%;margin-right:6px;box-shadow:0 0 8px var(--green)}
+.nav{flex:1;padding:12px 0}
+.nav-section{padding:8px 20px 4px;font-size:10px;font-weight:600;color:var(--text3);letter-spacing:.08em;text-transform:uppercase}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 20px;cursor:pointer;font-size:13px;color:var(--text2);transition:all .15s;border-left:2px solid transparent}
+.nav-item:hover{color:var(--text);background:var(--bg3)}
+.nav-item.active{color:var(--blue);background:var(--blue-glow);border-left-color:var(--blue)}
+.nav-item svg{width:16px;height:16px;flex-shrink:0}
+.nav-badge{margin-left:auto;background:var(--red);color:white;font-size:10px;font-weight:600;padding:2px 6px;border-radius:20px}
+.user-area{padding:16px 20px;border-top:1px solid var(--border)}
+.user-card{display:flex;align-items:center;gap:10px}
+.avatar{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--purple));display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;flex-shrink:0}
+.user-name{font-size:13px;font-weight:500}
+.user-role{font-size:11px;color:var(--text2)}
+
+/* HEADER */
+.topbar{padding:20px 28px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:var(--bg2);flex-shrink:0}
+.page-title{font-size:20px;font-weight:600}
+.page-sub{font-size:13px;color:var(--text2);margin-top:2px}
+.topbar-actions{display:flex;gap:10px;align-items:center}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:7px;padding:8px 16px;border-radius:var(--radius2);font-size:13px;font-weight:500;cursor:pointer;border:none;transition:all .15s;font-family:var(--font)}
+.btn-primary{background:var(--blue);color:white}.btn-primary:hover{background:var(--blue2)}
+.btn-ghost{background:transparent;color:var(--text2);border:1px solid var(--border2)}.btn-ghost:hover{color:var(--text);background:var(--bg3)}
+.btn-green{background:rgba(52,211,153,.15);color:var(--green);border:1px solid rgba(52,211,153,.3)}.btn-green:hover{background:rgba(52,211,153,.25)}
+.btn-red{background:rgba(248,113,113,.15);color:var(--red);border:1px solid rgba(248,113,113,.3)}.btn-red:hover{background:rgba(248,113,113,.25)}
+.btn-sm{padding:6px 12px;font-size:12px}
+.btn svg{width:14px;height:14px}
+
+/* CONTENT */
+.content{padding:24px 28px;flex:1}
+
+/* CARDS */
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:20px}
+.card-sm{padding:16px}
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:24px}
+.stat-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:18px;position:relative;overflow:hidden}
+.stat-card::after{content:'';position:absolute;top:0;right:0;width:60px;height:60px;border-radius:0 var(--radius) 0 60px;opacity:.08}
+.stat-card.blue::after{background:var(--blue)}.stat-card.green::after{background:var(--green)}.stat-card.amber::after{background:var(--amber)}.stat-card.purple::after{background:var(--purple)}
+.stat-label{font-size:11px;color:var(--text2);text-transform:uppercase;letter-spacing:.06em;font-weight:500}
+.stat-val{font-size:28px;font-weight:600;margin:6px 0 2px;font-family:var(--mono)}
+.stat-val.blue{color:var(--blue)}.stat-val.green{color:var(--green)}.stat-val.amber{color:var(--amber)}.stat-val.purple{color:var(--purple)}
+.stat-delta{font-size:12px;color:var(--text2)}
+
+/* TIMER */
+.timer-section{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:24px;margin-bottom:24px}
+.timer-display{font-size:56px;font-weight:300;font-family:var(--mono);color:var(--text);text-align:center;letter-spacing:4px;padding:20px 0;transition:color .3s}
+.timer-display.running{color:var(--green);text-shadow:0 0 30px rgba(52,211,153,.3)}
+.timer-controls{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:20px}
+.timer-btn{width:56px;height:56px;border-radius:50%;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s;font-family:var(--font)}
+.timer-btn-start{background:var(--green);color:#0F1117}.timer-btn-start:hover{transform:scale(1.05);box-shadow:0 0 20px rgba(52,211,153,.4)}
+.timer-btn-stop{background:var(--red);color:white}.timer-btn-stop:hover{transform:scale(1.05);box-shadow:0 0 20px rgba(248,113,113,.4)}
+.timer-btn svg{width:22px;height:22px}
+.timer-fields{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.pulse{animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.6}}
+
+/* FORM ELEMENTS */
+.field label{display:block;font-size:12px;color:var(--text2);margin-bottom:6px;font-weight:500}
+.field select,.field input,.field textarea{width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--radius2);padding:9px 12px;color:var(--text);font-size:13px;font-family:var(--font);outline:none;transition:border-color .15s}
+.field select:focus,.field input:focus,.field textarea:focus{border-color:var(--blue)}
+.field select option{background:var(--bg3)}
+
+/* TABLES */
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:11px;color:var(--text2);font-weight:600;text-transform:uppercase;letter-spacing:.06em;padding:10px 14px;border-bottom:1px solid var(--border)}
+td{padding:13px 14px;border-bottom:1px solid var(--border);font-size:13px;vertical-align:middle}
+tr:hover td{background:var(--bg3)}
+tr:last-child td{border-bottom:none}
+
+/* BADGES */
+.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:500}
+.badge-green{background:rgba(52,211,153,.15);color:var(--green)}
+.badge-blue{background:rgba(79,142,247,.15);color:var(--blue)}
+.badge-amber{background:rgba(251,191,36,.15);color:var(--amber)}
+.badge-red{background:rgba(248,113,113,.15);color:var(--red)}
+.badge-purple{background:rgba(167,139,250,.15);color:var(--purple)}
+.badge-gray{background:var(--bg3);color:var(--text2)}
+
+/* PROGRESS */
+.progress-bar{height:4px;background:var(--bg3);border-radius:2px;overflow:hidden}
+.progress-fill{height:100%;border-radius:2px;transition:width .5s}
+
+/* KANBAN */
+.kanban{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.kanban-col{background:var(--bg3);border-radius:var(--radius);padding:14px}
+.kanban-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.kanban-title{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+.kanban-count{background:var(--bg4);color:var(--text2);font-size:11px;font-weight:600;padding:2px 8px;border-radius:20px}
+.task-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius2);padding:12px;margin-bottom:8px;cursor:pointer;transition:all .15s}
+.task-card:hover{border-color:var(--border2);transform:translateY(-1px)}
+.task-title{font-size:13px;font-weight:500;margin-bottom:6px}
+.task-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.task-meta span{font-size:11px;color:var(--text2)}
+.priority-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.priority-high{background:var(--red)}.priority-medium{background:var(--amber)}.priority-low{background:var(--green)}
+
+/* TABS */
+.tabs{display:flex;gap:2px;padding:4px;background:var(--bg3);border-radius:var(--radius2);margin-bottom:20px;width:fit-content}
+.tab{padding:7px 16px;border-radius:6px;font-size:13px;cursor:pointer;color:var(--text2);transition:all .15s;font-weight:500}
+.tab.active{background:var(--bg2);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.3)}
+
+/* VIEWS */
+.view{display:none}.view.active{display:block}
+
+/* MONTHLY CHART */
+.chart-bars{display:flex;align-items:flex-end;gap:8px;height:120px;padding:0 4px}
+.chart-bar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px}
+.chart-bar{width:100%;border-radius:4px 4px 0 0;transition:height .5s;min-height:4px;position:relative}
+.chart-bar:hover .chart-tooltip{opacity:1}
+.chart-tooltip{position:absolute;top:-28px;left:50%;transform:translateX(-50%);background:var(--bg4);border:1px solid var(--border2);border-radius:4px;padding:3px 8px;font-size:11px;white-space:nowrap;opacity:0;transition:opacity .15s;pointer-events:none}
+.chart-label{font-size:10px;color:var(--text2)}
+
+/* EMPLOYEE ROWS */
+.emp-row{display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid var(--border)}
+.emp-row:last-child{border-bottom:none}
+.emp-avatar{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;flex-shrink:0}
+.emp-info{flex:1}
+.emp-name{font-size:13px;font-weight:500}
+.emp-role{font-size:11px;color:var(--text2)}
+.emp-hours{font-family:var(--mono);font-size:20px;font-weight:500;color:var(--blue)}
+.emp-bar{flex:2}
+
+/* MODAL */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(4px);z-index:100;display:none;align-items:center;justify-content:center}
+.modal-bg.open{display:flex}
+.modal{background:var(--bg2);border:1px solid var(--border2);border-radius:16px;width:480px;max-width:90vw;overflow:hidden}
+.modal-head{padding:20px 24px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.modal-title{font-size:16px;font-weight:600}
+.modal-body{padding:24px;display:flex;flex-direction:column;gap:14px}
+.modal-foot{padding:16px 24px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:10px}
+.close-btn{background:none;border:none;color:var(--text2);cursor:pointer;padding:4px;border-radius:6px;display:flex}
+.close-btn:hover{color:var(--text);background:var(--bg3)}
+
+/* NOTIFICATION */
+.notif{position:fixed;bottom:24px;right:24px;background:var(--bg2);border:1px solid var(--border2);border-radius:var(--radius);padding:14px 18px;font-size:13px;z-index:200;transform:translateY(80px);opacity:0;transition:all .3s;max-width:320px}
+.notif.show{transform:translateY(0);opacity:1}
+.notif-success{border-left:3px solid var(--green)}
+.notif-error{border-left:3px solid var(--red)}
+
+/* SECTION HEADERS */
+.section-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.section-title{font-size:15px;font-weight:600}
+.section-sub{font-size:12px;color:var(--text2);margin-top:1px}
+
+/* EMPTY STATE */
+.empty{text-align:center;padding:48px 24px;color:var(--text2)}
+.empty-icon{font-size:36px;margin-bottom:12px}
+.empty-text{font-size:14px;margin-bottom:4px;color:var(--text)}
+.empty-sub{font-size:12px}
+
+/* GRID HELPERS */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+.mt-16{margin-top:16px}.mb-16{margin-bottom:16px}.gap-12{gap:12px}
+.flex{display:flex}.items-center{align-items:center}.justify-between{justify-content:space-between}
+</style>
+</head>
+<body>
+
+<div class="shell">
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="logo">
+    <div style="font-size:11px;color:var(--text2);margin-bottom:6px"><span class="logo-dot"></span>ONLINE</div>
+    <div class="logo-title">ME-Concept SRL</div>
+    <div class="logo-sub">CRM & Pontaj Pro</div>
+  </div>
+  <nav class="nav">
+    <div class="nav-section">Principal</div>
+    <div class="nav-item active" onclick="showView('dashboard')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+      Dashboard
+    </div>
+    <div class="nav-item" onclick="showView('timer')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12,6 12,12 16,14"/></svg>
+      Pontaj Ore
+    </div>
+    <div class="nav-item" onclick="showView('projects')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"/></svg>
+      Proiecte
+    </div>
+    <div class="nav-item" onclick="showView('tasks')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9,11 12,14 22,4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+      Tasks
+      <span class="nav-badge" id="task-badge">0</span>
+    </div>
+    <div class="nav-section">Management</div>
+    <div class="nav-item" onclick="showView('employees')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+      Angajați
+    </div>
+    <div class="nav-item" onclick="showView('customers')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 7H4a2 2 0 00-2 2v6a2 2 0 002 2h16a2 2 0 002-2V9a2 2 0 00-2-2z"/><path d="M16 21V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v16"/></svg>
+      Clienți
+    </div>
+    <div class="nav-item" onclick="showView('reports')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      Rapoarte
+    </div>
+  </nav>
+  <div class="user-area">
+    <div class="user-card">
+      <div class="avatar">MM</div>
+      <div>
+        <div class="user-name">Martin Mayer</div>
+        <div class="user-role">Manager</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+
+<!-- DASHBOARD VIEW -->
+<div id="view-dashboard" class="view active">
+  <div class="topbar">
+    <div>
+      <div class="page-title">Dashboard</div>
+      <div class="page-sub" id="today-date"></div>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn btn-primary" onclick="openModal('modal-entry')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Adaugă Ore
+      </button>
+    </div>
+  </div>
+  <div class="content">
+    <div class="stat-grid">
+      <div class="stat-card blue">
+        <div class="stat-label">Ore Luna Aceasta</div>
+        <div class="stat-val blue" id="stat-hours">0h</div>
+        <div class="stat-delta">Total echipă</div>
+      </div>
+      <div class="stat-card green">
+        <div class="stat-label">Proiecte Active</div>
+        <div class="stat-val green" id="stat-projects">0</div>
+        <div class="stat-delta">în desfășurare</div>
+      </div>
+      <div class="stat-card amber">
+        <div class="stat-label">Tasks Deschise</div>
+        <div class="stat-val amber" id="stat-tasks">0</div>
+        <div class="stat-delta">de finalizat</div>
+      </div>
+      <div class="stat-card purple">
+        <div class="stat-label">Angajați Activi</div>
+        <div class="stat-val purple" id="stat-employees">0</div>
+        <div class="stat-delta">înregistrați</div>
+      </div>
+    </div>
+
+    <div class="grid-2" style="margin-bottom:20px">
+      <!-- Recent entries -->
+      <div class="card">
+        <div class="section-head">
+          <div><div class="section-title">Înregistrări Recente</div></div>
+          <button class="btn btn-ghost btn-sm" onclick="showView('timer')">Adaugă</button>
+        </div>
+        <div id="recent-entries">
+          <div class="empty"><div class="empty-icon">⏱</div><div class="empty-text">Nicio înregistrare</div><div class="empty-sub">Adaugă prima intrare de ore</div></div>
+        </div>
+      </div>
+      <!-- Top projects -->
+      <div class="card">
+        <div class="section-head">
+          <div><div class="section-title">Proiecte Active</div></div>
+          <button class="btn btn-ghost btn-sm" onclick="openModal('modal-project')">Nou</button>
+        </div>
+        <div id="dash-projects">
+          <div class="empty"><div class="empty-icon">📁</div><div class="empty-text">Niciun proiect</div><div class="empty-sub">Creează primul proiect</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Employee hours this month -->
+    <div class="card">
+      <div class="section-head">
+        <div><div class="section-title">Ore pe Angajat — Luna Curentă</div></div>
+      </div>
+      <div id="emp-hours-dash">
+        <div class="empty"><div class="empty-icon">👥</div><div class="empty-text">Niciun angajat</div><div class="empty-sub">Adaugă angajați în secțiunea Angajați</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TIMER VIEW -->
+<div id="view-timer" class="view">
+  <div class="topbar">
+    <div><div class="page-title">Pontaj Ore</div><div class="page-sub">Înregistrează timpul de lucru</div></div>
+  </div>
+  <div class="content">
+    <div class="timer-section">
+      <div class="timer-display" id="timer-display">00:00:00</div>
+      <div class="timer-controls">
+        <button class="timer-btn timer-btn-start" id="btn-start-stop" onclick="toggleTimer()">
+          <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="5,3 19,12 5,21"/></svg>
+        </button>
+        <button class="btn btn-ghost" onclick="resetTimer()">Reset</button>
+      </div>
+      <div class="timer-fields">
+        <div class="field">
+          <label>Proiect</label>
+          <select id="timer-project"><option value="">— Selectează —</option></select>
+        </div>
+        <div class="field">
+          <label>Task</label>
+          <select id="timer-task"><option value="">— Opțional —</option></select>
+        </div>
+        <div class="field">
+          <label>Data</label>
+          <input type="date" id="timer-date">
+        </div>
+      </div>
+      <div class="field mt-16">
+        <label>Descriere activitate</label>
+        <textarea id="timer-desc" rows="2" placeholder="Ce ai lucrat?"></textarea>
+      </div>
+      <div style="margin-top:16px;display:flex;gap:10px">
+        <button class="btn btn-primary" onclick="saveTimerEntry()" style="flex:1">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><polyline points="17,21 17,13 7,13 7,21"/></svg>
+          Salvează Înregistrarea
+        </button>
+        <div class="field" style="width:140px;margin:0">
+          <input type="number" id="timer-manual-h" placeholder="Ore manual" step="0.25" min="0" max="24" style="margin-top:0">
+        </div>
+      </div>
+    </div>
+
+    <!-- History -->
+    <div class="card">
+      <div class="section-head"><div class="section-title">Istoricul Meu</div></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Data</th><th>Proiect</th><th>Task</th><th>Ore</th><th>Descriere</th><th>Status</th><th></th></tr></thead>
+          <tbody id="entries-table"><tr><td colspan="7" style="text-align:center;color:var(--text2);padding:32px">Nicio înregistrare încă</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PROJECTS VIEW -->
+<div id="view-projects" class="view">
+  <div class="topbar">
+    <div><div class="page-title">Proiecte</div><div class="page-sub">Gestionează proiectele active</div></div>
+    <button class="btn btn-primary" onclick="openModal('modal-project')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Proiect Nou
+    </button>
+  </div>
+  <div class="content">
+    <div id="projects-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px"></div>
+  </div>
+</div>
+
+<!-- TASKS VIEW -->
+<div id="view-tasks" class="view">
+  <div class="topbar">
+    <div><div class="page-title">Tasks</div><div class="page-sub">Board Kanban</div></div>
+    <button class="btn btn-primary" onclick="openModal('modal-task')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Task Nou
+    </button>
+  </div>
+  <div class="content">
+    <div class="kanban">
+      <div class="kanban-col">
+        <div class="kanban-header"><span class="kanban-title" style="color:var(--text2)">📋 To Do</span><span class="kanban-count" id="count-todo">0</span></div>
+        <div id="col-todo"></div>
+      </div>
+      <div class="kanban-col">
+        <div class="kanban-header"><span class="kanban-title" style="color:var(--blue)">⚡ În Lucru</span><span class="kanban-count" id="count-progress">0</span></div>
+        <div id="col-progress"></div>
+      </div>
+      <div class="kanban-col">
+        <div class="kanban-header"><span class="kanban-title" style="color:var(--green)">✅ Finalizat</span><span class="kanban-count" id="count-done">0</span></div>
+        <div id="col-done"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- EMPLOYEES VIEW -->
+<div id="view-employees" class="view">
+  <div class="topbar">
+    <div><div class="page-title">Angajați</div><div class="page-sub">Echipa ME-Concept</div></div>
+    <button class="btn btn-primary" onclick="openModal('modal-employee')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Angajat Nou
+    </button>
+  </div>
+  <div class="content">
+    <div id="employees-list" class="card"></div>
+  </div>
+</div>
+
+<!-- CUSTOMERS VIEW -->
+<div id="view-customers" class="view">
+  <div class="topbar">
+    <div><div class="page-title">Clienți</div><div class="page-sub">Baza de date clienți</div></div>
+    <button class="btn btn-primary" onclick="openModal('modal-customer')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Client Nou
+    </button>
+  </div>
+  <div class="content">
+    <div class="card">
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Companie</th><th>Contact</th><th>Email</th><th>Telefon</th><th>Status</th><th></th></tr></thead>
+          <tbody id="customers-table"><tr><td colspan="6" style="text-align:center;color:var(--text2);padding:32px">Niciun client adăugat</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- REPORTS VIEW -->
+<div id="view-reports" class="view">
+  <div class="topbar">
+    <div><div class="page-title">Rapoarte</div><div class="page-sub">Ore pe angajat și proiect</div></div>
+    <div class="topbar-actions">
+      <select id="report-month" class="btn btn-ghost" style="padding:8px 12px;font-size:13px"></select>
+    </div>
+  </div>
+  <div class="content">
+    <div class="card mb-16">
+      <div class="section-head"><div class="section-title">Ore pe Angajat</div></div>
+      <div class="chart-bars" id="report-chart" style="margin-bottom:8px"></div>
+      <div id="report-emp-list"></div>
+    </div>
+    <div class="card">
+      <div class="section-head"><div class="section-title">Ore pe Proiect</div></div>
+      <div id="report-project-list"></div>
+    </div>
+  </div>
+</div>
+
+</main>
+</div>
+
+<!-- MODALS -->
+
+<!-- ADD TIME ENTRY -->
+<div class="modal-bg" id="modal-entry">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title">Adaugă Ore</div>
+      <button class="close-btn" onclick="closeModal('modal-entry')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <div class="grid-2">
+        <div class="field"><label>Angajat</label><select id="e-emp"><option value="">— Selectează —</option></select></div>
+        <div class="field"><label>Proiect</label><select id="e-proj"><option value="">— Selectează —</option></select></div>
+      </div>
+      <div class="grid-2">
+        <div class="field"><label>Data</label><input type="date" id="e-date"></div>
+        <div class="field"><label>Ore lucrate</label><input type="number" id="e-hours" step="0.25" min="0.25" max="24" placeholder="ex: 7.5"></div>
+      </div>
+      <div class="field"><label>Descriere</label><textarea id="e-desc" rows="2" placeholder="Ce s-a lucrat?"></textarea></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="closeModal('modal-entry')">Anulează</button>
+      <button class="btn btn-primary" onclick="saveEntry()">Salvează</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD PROJECT -->
+<div class="modal-bg" id="modal-project">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title">Proiect Nou</div>
+      <button class="close-btn" onclick="closeModal('modal-project')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <div class="field"><label>Nume Proiect *</label><input type="text" id="p-name" placeholder="ex: Website Redesign"></div>
+      <div class="field"><label>Client</label><select id="p-customer"><option value="">— Selectează —</option></select></div>
+      <div class="grid-2">
+        <div class="field"><label>Data Start</label><input type="date" id="p-start"></div>
+        <div class="field"><label>Data Final</label><input type="date" id="p-end"></div>
+      </div>
+      <div class="grid-2">
+        <div class="field"><label>Buget (RON)</label><input type="number" id="p-budget" placeholder="0"></div>
+        <div class="field"><label>Status</label>
+          <select id="p-status"><option value="Planning">Planning</option><option value="Active" selected>Active</option><option value="Paused">Paused</option><option value="Done">Done</option></select>
+        </div>
+      </div>
+      <div class="field"><label>Descriere</label><textarea id="p-desc" rows="2" placeholder="Scurtă descriere..."></textarea></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="closeModal('modal-project')">Anulează</button>
+      <button class="btn btn-primary" onclick="saveProject()">Creează Proiect</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD TASK -->
+<div class="modal-bg" id="modal-task">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title">Task Nou</div>
+      <button class="close-btn" onclick="closeModal('modal-task')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <div class="field"><label>Titlu Task *</label><input type="text" id="t-title" placeholder="ex: Implementare login"></div>
+      <div class="grid-2">
+        <div class="field"><label>Proiect</label><select id="t-project"><option value="">— Selectează —</option></select></div>
+        <div class="field"><label>Angajat Responsabil</label><select id="t-assignee"><option value="">— Selectează —</option></select></div>
+      </div>
+      <div class="grid-2">
+        <div class="field"><label>Prioritate</label>
+          <select id="t-priority"><option value="Low">🟢 Low</option><option value="Medium" selected>🟡 Medium</option><option value="High">🔴 High</option></select>
+        </div>
+        <div class="field"><label>Deadline</label><input type="date" id="t-deadline"></div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="closeModal('modal-task')">Anulează</button>
+      <button class="btn btn-primary" onclick="saveTask()">Creează Task</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD EMPLOYEE -->
+<div class="modal-bg" id="modal-employee">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title">Angajat Nou</div>
+      <button class="close-btn" onclick="closeModal('modal-employee')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <div class="grid-2">
+        <div class="field"><label>Prenume *</label><input type="text" id="emp-fname" placeholder="Ion"></div>
+        <div class="field"><label>Nume *</label><input type="text" id="emp-lname" placeholder="Popescu"></div>
+      </div>
+      <div class="grid-2">
+        <div class="field"><label>Email</label><input type="email" id="emp-email" placeholder="ion@firma.ro"></div>
+        <div class="field"><label>Rol</label>
+          <select id="emp-role"><option value="Employee">Angajat</option><option value="Manager">Manager</option></select>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="closeModal('modal-employee')">Anulează</button>
+      <button class="btn btn-primary" onclick="saveEmployee()">Adaugă Angajat</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD CUSTOMER -->
+<div class="modal-bg" id="modal-customer">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title">Client Nou</div>
+      <button class="close-btn" onclick="closeModal('modal-customer')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <div class="field"><label>Denumire Companie *</label><input type="text" id="c-name" placeholder="SC Firma SRL"></div>
+      <div class="grid-2">
+        <div class="field"><label>Persoană Contact</label><input type="text" id="c-contact" placeholder="Numele complet"></div>
+        <div class="field"><label>Telefon</label><input type="tel" id="c-phone" placeholder="+40 700 000 000"></div>
+      </div>
+      <div class="field"><label>Email</label><input type="email" id="c-email" placeholder="contact@firma.ro"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="closeModal('modal-customer')">Anulează</button>
+      <button class="btn btn-primary" onclick="saveCustomer()">Adaugă Client</button>
+    </div>
+  </div>
+</div>
+
+<!-- NOTIFICATION -->
+<div class="notif" id="notif"></div>
+
+<script>
+// ═══════════════════════════════════════════════
+// DATA STORE (localStorage pentru persistență)
+// ═══════════════════════════════════════════════
+const DB = {
+  get(key){ try{ return JSON.parse(localStorage.getItem('crm_'+key)||'[]') }catch(e){return []} },
+  set(key,val){ localStorage.setItem('crm_'+key, JSON.stringify(val)) },
+  id(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,5) }
+};
+
+// ═══════════════════════════════════════════════
+// TIMER STATE
+// ═══════════════════════════════════════════════
+let timerInterval=null, timerSeconds=0, timerRunning=false;
+
+function toggleTimer(){
+  const btn=document.getElementById('btn-start-stop');
+  const display=document.getElementById('timer-display');
+  if(!timerRunning){
+    timerRunning=true;
+    timerInterval=setInterval(()=>{ timerSeconds++; updateTimerDisplay() },1000);
+    btn.className='timer-btn timer-btn-stop';
+    btn.innerHTML='<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>';
+    display.classList.add('running','pulse');
+  } else {
+    clearInterval(timerInterval); timerRunning=false;
+    btn.className='timer-btn timer-btn-start';
+    btn.innerHTML='<svg viewBox="0 0 24 24" fill="currentColor"><polygon points="5,3 19,12 5,21"/></svg>';
+    display.classList.remove('running','pulse');
+    document.getElementById('timer-manual-h').value=(timerSeconds/3600).toFixed(2);
+  }
+}
+
+function resetTimer(){
+  clearInterval(timerInterval); timerRunning=false; timerSeconds=0;
+  updateTimerDisplay();
+  const btn=document.getElementById('btn-start-stop');
+  btn.className='timer-btn timer-btn-start';
+  btn.innerHTML='<svg viewBox="0 0 24 24" fill="currentColor"><polygon points="5,3 19,12 5,21"/></svg>';
+  document.getElementById('timer-display').classList.remove('running','pulse');
+  document.getElementById('timer-manual-h').value='';
+}
+
+function updateTimerDisplay(){
+  const h=String(Math.floor(timerSeconds/3600)).padStart(2,'0');
+  const m=String(Math.floor((timerSeconds%3600)/60)).padStart(2,'0');
+  const s=String(timerSeconds%60).padStart(2,'0');
+  document.getElementById('timer-display').textContent=`${h}:${m}:${s}`;
+}
+
+function saveTimerEntry(){
+  const proj=document.getElementById('timer-project').value;
+  const date=document.getElementById('timer-date').value;
+  const hours=parseFloat(document.getElementById('timer-manual-h').value)||(timerSeconds/3600);
+  const desc=document.getElementById('timer-desc').value;
+  if(!proj){notify('Selectează un proiect!','error');return}
+  if(!date){notify('Selectează data!','error');return}
+  if(hours<=0){notify('Pornește cronometrul sau introdu orele manual!','error');return}
+  const entries=DB.get('entries');
+  entries.unshift({id:DB.id(),employee:'Martin Mayer',projectId:proj,task:document.getElementById('timer-task').value,date,hours:parseFloat(hours.toFixed(2)),desc,status:'Pending',created:Date.now()});
+  DB.set('entries',entries);
+  resetTimer();
+  document.getElementById('timer-desc').value='';
+  renderAll(); notify('Ore salvate cu succes! ✓','success');
+}
+
+// ═══════════════════════════════════════════════
+// SAVE FUNCTIONS
+// ═══════════════════════════════════════════════
+function saveEntry(){
+  const emp=document.getElementById('e-emp').value;
+  const proj=document.getElementById('e-proj').value;
+  const date=document.getElementById('e-date').value;
+  const hours=parseFloat(document.getElementById('e-hours').value);
+  if(!emp||!proj||!date||!hours){notify('Completează toate câmpurile obligatorii!','error');return}
+  const entries=DB.get('entries');
+  entries.unshift({id:DB.id(),employee:emp,projectId:proj,date,hours,desc:document.getElementById('e-desc').value,status:'Pending',created:Date.now()});
+  DB.set('entries',entries);
+  closeModal('modal-entry'); renderAll(); notify('Ore adăugate! ✓','success');
+}
+
+function saveProject(){
+  const name=document.getElementById('p-name').value.trim();
+  if(!name){notify('Introdu numele proiectului!','error');return}
+  const projects=DB.get('projects');
+  projects.unshift({id:DB.id(),name,customerId:document.getElementById('p-customer').value,start:document.getElementById('p-start').value,end:document.getElementById('p-end').value,budget:parseFloat(document.getElementById('p-budget').value)||0,status:document.getElementById('p-status').value,desc:document.getElementById('p-desc').value,created:Date.now()});
+  DB.set('projects',projects);
+  closeModal('modal-project'); renderAll(); notify('Proiect creat! ✓','success');
+  document.getElementById('p-name').value='';
+}
+
+function saveTask(){
+  const title=document.getElementById('t-title').value.trim();
+  if(!title){notify('Introdu titlul task-ului!','error');return}
+  const tasks=DB.get('tasks');
+  tasks.unshift({id:DB.id(),title,projectId:document.getElementById('t-project').value,assignee:document.getElementById('t-assignee').value,priority:document.getElementById('t-priority').value,deadline:document.getElementById('t-deadline').value,status:'ToDo',created:Date.now()});
+  DB.set('tasks',tasks);
+  closeModal('modal-task'); renderAll(); notify('Task creat! ✓','success');
+  document.getElementById('t-title').value='';
+}
+
+function saveEmployee(){
+  const fn=document.getElementById('emp-fname').value.trim();
+  const ln=document.getElementById('emp-lname').value.trim();
+  if(!fn||!ln){notify('Introdu prenume și nume!','error');return}
+  const employees=DB.get('employees');
+  const name=`${fn} ${ln}`;
+  employees.push({id:DB.id(),name,email:document.getElementById('emp-email').value,role:document.getElementById('emp-role').value,initials:fn[0]+ln[0],color:['#4F8EF7','#34D399','#A78BFA','#FBBF24','#F87171'][employees.length%5],created:Date.now()});
+  DB.set('employees',employees);
+  closeModal('modal-employee'); renderAll(); notify('Angajat adăugat! ✓','success');
+  document.getElementById('emp-fname').value=''; document.getElementById('emp-lname').value='';
+}
+
+function saveCustomer(){
+  const name=document.getElementById('c-name').value.trim();
+  if(!name){notify('Introdu denumirea companiei!','error');return}
+  const customers=DB.get('customers');
+  customers.unshift({id:DB.id(),name,contact:document.getElementById('c-contact').value,phone:document.getElementById('c-phone').value,email:document.getElementById('c-email').value,status:'Active',created:Date.now()});
+  DB.set('customers',customers);
+  closeModal('modal-customer'); renderAll(); notify('Client adăugat! ✓','success');
+  document.getElementById('c-name').value='';
+}
+
+function moveTask(id,newStatus){
+  const tasks=DB.get('tasks');
+  const t=tasks.find(x=>x.id===id);
+  if(t){t.status=newStatus; DB.set('tasks',tasks); renderAll();}
+}
+
+function deleteEntry(id){
+  const entries=DB.get('entries').filter(e=>e.id!==id);
+  DB.set('entries',entries); renderAll();
+}
+
+// ═══════════════════════════════════════════════
+// RENDER FUNCTIONS
+// ═══════════════════════════════════════════════
+function renderAll(){
+  renderStats(); renderDashboard(); renderProjects(); renderTasks();
+  renderEmployees(); renderCustomers(); renderTimer(); renderReports();
+}
+
+function getProjectName(id){
+  const p=DB.get('projects').find(x=>x.id===id);
+  return p?p.name:'—';
+}
+
+function renderStats(){
+  const entries=DB.get('entries');
+  const now=new Date(); const m=now.getMonth(), y=now.getFullYear();
+  const monthEntries=entries.filter(e=>{const d=new Date(e.date);return d.getMonth()===m&&d.getFullYear()===y});
+  const totalH=monthEntries.reduce((s,e)=>s+e.hours,0);
+  const projects=DB.get('projects').filter(p=>p.status==='Active');
+  const tasks=DB.get('tasks').filter(t=>t.status!=='Done');
+  const employees=DB.get('employees');
+  document.getElementById('stat-hours').textContent=totalH.toFixed(1)+'h';
+  document.getElementById('stat-projects').textContent=projects.length;
+  document.getElementById('stat-tasks').textContent=tasks.length;
+  document.getElementById('stat-employees').textContent=employees.length;
+  document.getElementById('task-badge').textContent=tasks.length;
+}
+
+function renderDashboard(){
+  const entries=DB.get('entries').slice(0,5);
+  const el=document.getElementById('recent-entries');
+  if(!entries.length){el.innerHTML='<div class="empty"><div class="empty-icon">⏱</div><div class="empty-text">Nicio înregistrare</div></div>';return}
+  el.innerHTML=entries.map(e=>`
+    <div class="emp-row">
+      <div style="flex:1"><div style="font-size:13px;font-weight:500">${getProjectName(e.projectId)}</div><div style="font-size:11px;color:var(--text2)">${e.employee} · ${e.date}</div></div>
+      <div style="font-family:var(--mono);font-size:16px;font-weight:500;color:var(--blue)">${e.hours}h</div>
+      <span class="badge ${e.status==='Approved'?'badge-green':e.status==='Rejected'?'badge-red':'badge-amber'}">${e.status}</span>
+    </div>`).join('');
+
+  const projects=DB.get('projects').filter(p=>p.status==='Active').slice(0,4);
+  const pe=document.getElementById('dash-projects');
+  if(!projects.length){pe.innerHTML='<div class="empty"><div class="empty-icon">📁</div><div class="empty-text">Niciun proiect activ</div></div>';return}
+  pe.innerHTML=projects.map(p=>`
+    <div class="emp-row">
+      <div style="flex:1"><div style="font-size:13px;font-weight:500">${p.name}</div><div style="font-size:11px;color:var(--text2)">${p.start||'—'} → ${p.end||'—'}</div></div>
+      <span class="badge ${statusBadge(p.status)}">${p.status}</span>
+    </div>`).join('');
+
+  renderEmpHoursDash();
+}
+
+function renderEmpHoursDash(){
+  const employees=DB.get('employees');
+  const entries=DB.get('entries');
+  const now=new Date(); const m=now.getMonth(), y=now.getFullYear();
+  const el=document.getElementById('emp-hours-dash');
+  if(!employees.length){el.innerHTML='<div class="empty"><div class="empty-icon">👥</div><div class="empty-text">Niciun angajat</div></div>';return}
+  const maxH=Math.max(...employees.map(emp=>{
+    return entries.filter(e=>{const d=new Date(e.date);return e.employee===emp.name&&d.getMonth()===m&&d.getFullYear()===y}).reduce((s,e)=>s+e.hours,0);
+  }),1);
+  el.innerHTML=employees.map(emp=>{
+    const h=entries.filter(e=>{const d=new Date(e.date);return e.employee===emp.name&&d.getMonth()===m&&d.getFullYear()===y}).reduce((s,e)=>s+e.hours,0);
+    const pct=Math.round(h/maxH*100);
+    return `<div class="emp-row">
+      <div class="emp-avatar" style="background:${emp.color}">${emp.initials}</div>
+      <div class="emp-info"><div class="emp-name">${emp.name}</div><div class="emp-role">${emp.role}</div></div>
+      <div class="emp-bar"><div class="progress-bar"><div class="progress-fill" style="width:${pct}%;background:${emp.color}"></div></div></div>
+      <div class="emp-hours">${h.toFixed(1)}h</div>
+    </div>`;
+  }).join('');
+}
+
+function statusBadge(s){
+  return {Active:'badge-green',Planning:'badge-purple',Paused:'badge-amber',Done:'badge-blue',Approved:'badge-green',Pending:'badge-amber',Rejected:'badge-red',ToDo:'badge-gray',InProgress:'badge-blue'}[s]||'badge-gray';
+}
+
+function renderProjects(){
+  const projects=DB.get('projects');
+  const customers=DB.get('customers');
+  const entries=DB.get('entries');
+  const el=document.getElementById('projects-grid');
+  if(!projects.length){el.innerHTML='<div class="empty" style="grid-column:1/-1"><div class="empty-icon">📁</div><div class="empty-text">Niciun proiect creat</div><div class="empty-sub">Apasă "Proiect Nou" pentru a începe</div></div>';return}
+  el.innerHTML=projects.map(p=>{
+    const c=customers.find(x=>x.id===p.customerId);
+    const hours=entries.filter(e=>e.projectId===p.id).reduce((s,e)=>s+e.hours,0);
+    const pct=p.budget>0?Math.min(Math.round(hours/p.budget*100*10),100):0;
+    return `<div class="card" style="display:flex;flex-direction:column;gap:12px">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between">
+        <div><div style="font-size:15px;font-weight:600">${p.name}</div><div style="font-size:12px;color:var(--text2);margin-top:2px">${c?c.name:'Fără client'}</div></div>
+        <span class="badge ${statusBadge(p.status)}">${p.status}</span>
+      </div>
+      ${p.desc?`<div style="font-size:12px;color:var(--text2)">${p.desc}</div>`:''}
+      <div style="display:flex;gap:16px;font-size:12px;color:var(--text2)">
+        ${p.start?`<span>📅 ${p.start}</span>`:''}
+        ${p.budget?`<span>💰 ${p.budget.toLocaleString()} RON</span>`:''}
+        <span>⏱ ${hours.toFixed(1)}h</span>
+      </div>
+      ${p.budget?`<div><div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text2);margin-bottom:4px"><span>Ore vs Budget</span><span>${pct}%</span></div><div class="progress-bar"><div class="progress-fill" style="width:${pct}%;background:${pct>90?'var(--red)':pct>70?'var(--amber)':'var(--blue)'}"></div></div></div>`:''}
+    </div>`;
+  }).join('');
+}
+
+function renderTasks(){
+  const tasks=DB.get('tasks');
+  const todo=tasks.filter(t=>t.status==='ToDo');
+  const prog=tasks.filter(t=>t.status==='InProgress');
+  const done=tasks.filter(t=>t.status==='Done');
+  document.getElementById('count-todo').textContent=todo.length;
+  document.getElementById('count-progress').textContent=prog.length;
+  document.getElementById('count-done').textContent=done.length;
+  document.getElementById('col-todo').innerHTML=todo.length?todo.map(t=>taskCard(t)).join(''):'<div style="text-align:center;padding:20px;font-size:12px;color:var(--text3)">Niciun task</div>';
+  document.getElementById('col-progress').innerHTML=prog.length?prog.map(t=>taskCard(t)).join(''):'<div style="text-align:center;padding:20px;font-size:12px;color:var(--text3)">Niciun task</div>';
+  document.getElementById('col-done').innerHTML=done.length?done.map(t=>taskCard(t)).join(''):'<div style="text-align:center;padding:20px;font-size:12px;color:var(--text3)">Niciun task</div>';
+}
+
+function taskCard(t){
+  const nextStatus={ToDo:'InProgress',InProgress:'Done',Done:'ToDo'};
+  const nextLabel={ToDo:'▶ Start',InProgress:'✓ Done',Done:'↩ Reopen'};
+  return `<div class="task-card">
+    <div style="display:flex;align-items:flex-start;gap:8px;margin-bottom:8px">
+      <div class="priority-dot priority-${t.priority.toLowerCase()}"></div>
+      <div class="task-title" style="flex:1">${t.title}</div>
+    </div>
+    <div class="task-meta">
+      ${t.assignee?`<span>👤 ${t.assignee}</span>`:''}
+      ${t.deadline?`<span>📅 ${t.deadline}</span>`:''}
+      <span class="badge ${statusBadge(t.priority)} " style="font-size:10px;padding:2px 7px">${t.priority}</span>
+    </div>
+    <div style="margin-top:10px;display:flex;gap:6px">
+      <button class="btn btn-ghost btn-sm" onclick="moveTask('${t.id}','${nextStatus[t.status]}')" style="flex:1;justify-content:center">${nextLabel[t.status]}</button>
+    </div>
+  </div>`;
+}
+
+function renderEmployees(){
+  const employees=DB.get('employees');
+  const el=document.getElementById('employees-list');
+  if(!employees.length){el.innerHTML='<div class="empty"><div class="empty-icon">👥</div><div class="empty-text">Niciun angajat</div><div class="empty-sub">Adaugă membrii echipei</div></div>';return}
+  const entries=DB.get('entries');
+  const now=new Date(); const m=now.getMonth(), y=now.getFullYear();
+  el.innerHTML=`<div class="table-wrap"><table>
+    <thead><tr><th>Angajat</th><th>Email</th><th>Rol</th><th>Ore Luna</th><th>Total Ore</th></tr></thead>
+    <tbody>${employees.map(emp=>{
+      const monthH=entries.filter(e=>{const d=new Date(e.date);return e.employee===emp.name&&d.getMonth()===m&&d.getFullYear()===y}).reduce((s,e)=>s+e.hours,0);
+      const totalH=entries.filter(e=>e.employee===emp.name).reduce((s,e)=>s+e.hours,0);
+      return `<tr><td><div style="display:flex;align-items:center;gap:10px"><div class="emp-avatar" style="background:${emp.color};width:32px;height:32px;font-size:12px">${emp.initials}</div><div><div style="font-weight:500">${emp.name}</div></div></div></td>
+        <td style="color:var(--text2)">${emp.email||'—'}</td>
+        <td><span class="badge ${emp.role==='Manager'?'badge-purple':'badge-blue'}">${emp.role==='Manager'?'Manager':'Angajat'}</span></td>
+        <td style="font-family:var(--mono);color:var(--green)">${monthH.toFixed(1)}h</td>
+        <td style="font-family:var(--mono);color:var(--text2)">${totalH.toFixed(1)}h</td>
+      </tr>`;
+    }).join('')}</tbody>
+  </table></div>`;
+}
+
+function renderCustomers(){
+  const customers=DB.get('customers');
+  const tb=document.getElementById('customers-table');
+  if(!customers.length){tb.innerHTML='<tr><td colspan="6" style="text-align:center;color:var(--text2);padding:32px">Niciun client</td></tr>';return}
+  tb.innerHTML=customers.map(c=>`<tr>
+    <td><div style="font-weight:500">${c.name}</div></td>
+    <td style="color:var(--text2)">${c.contact||'—'}</td>
+    <td style="color:var(--text2)">${c.email||'—'}</td>
+    <td style="color:var(--text2)">${c.phone||'—'}</td>
+    <td><span class="badge badge-green">Active</span></td>
+    <td><button class="btn btn-ghost btn-sm" onclick="deleteCustomer('${c.id}')">✕</button></td>
+  </tr>`).join('');
+}
+
+function deleteCustomer(id){
+  DB.set('customers',DB.get('customers').filter(c=>c.id!==id)); renderAll();
+}
+
+function renderTimer(){
+  const projects=DB.get('projects');
+  const employees=DB.get('employees');
+  const tp=document.getElementById('timer-project');
+  const ep=document.getElementById('e-proj');
+  const tp2=document.getElementById('t-project');
+  const pc=document.getElementById('p-customer');
+  const customers=DB.get('customers');
+  [tp,ep,tp2].forEach(sel=>{
+    if(!sel)return;
+    const val=sel.value;
+    sel.innerHTML='<option value="">— Selectează —</option>'+projects.map(p=>`<option value="${p.id}">${p.name}</option>`).join('');
+    sel.value=val;
+  });
+  if(pc){pc.innerHTML='<option value="">— Fără client —</option>'+customers.map(c=>`<option value="${c.id}">${c.name}</option>`).join('');}
+  const empSels=[document.getElementById('e-emp'),document.getElementById('t-assignee')];
+  empSels.forEach(sel=>{
+    if(!sel)return;
+    sel.innerHTML='<option value="">— Selectează —</option>'+employees.map(e=>`<option value="${e.name}">${e.name}</option>`).join('');
+  });
+  const entries=DB.get('entries');
+  const tb=document.getElementById('entries-table');
+  if(!entries.length){tb.innerHTML='<tr><td colspan="7" style="text-align:center;color:var(--text2);padding:32px">Nicio înregistrare</td></tr>';return}
+  tb.innerHTML=entries.map(e=>`<tr>
+    <td style="color:var(--text2);white-space:nowrap">${e.date}</td>
+    <td style="font-weight:500">${getProjectName(e.projectId)}</td>
+    <td style="color:var(--text2)">${e.task||'—'}</td>
+    <td style="font-family:var(--mono);color:var(--blue)">${e.hours}h</td>
+    <td style="color:var(--text2);max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${e.desc||'—'}</td>
+    <td><span class="badge ${statusBadge(e.status)}">${e.status}</span></td>
+    <td><button class="btn btn-ghost btn-sm" onclick="deleteEntry('${e.id}')">✕</button></td>
+  </tr>`).join('');
+}
+
+function renderReports(){
+  const now=new Date();
+  const sel=document.getElementById('report-month');
+  if(sel.options.length===0){
+    for(let i=0;i<6;i++){
+      const d=new Date(now.getFullYear(),now.getMonth()-i,1);
+      const opt=document.createElement('option');
+      opt.value=`${d.getFullYear()}-${d.getMonth()}`;
+      opt.textContent=d.toLocaleDateString('ro-RO',{month:'long',year:'numeric'});
+      if(i===0)opt.selected=true;
+      sel.appendChild(opt);
+    }
+  }
+  const [sy,sm]=sel.value.split('-').map(Number);
+  const entries=DB.get('entries').filter(e=>{const d=new Date(e.date);return d.getFullYear()===sy&&d.getMonth()===sm});
+  const employees=DB.get('employees');
+  const projects=DB.get('projects');
+
+  // Employee bars
+  const chartEl=document.getElementById('report-chart');
+  const empListEl=document.getElementById('report-emp-list');
+  if(!employees.length){chartEl.innerHTML='';empListEl.innerHTML='<div class="empty"><div class="empty-text">Niciun angajat</div></div>';return}
+  const empData=employees.map(emp=>({...emp,hours:entries.filter(e=>e.employee===emp.name).reduce((s,e)=>s+e.hours,0)}));
+  const maxH=Math.max(...empData.map(e=>e.hours),1);
+  chartEl.innerHTML=empData.map(e=>`
+    <div class="chart-bar-wrap">
+      <div class="chart-bar" style="height:${Math.round(e.hours/maxH*100)}%;background:${e.color}">
+        <div class="chart-tooltip">${e.hours.toFixed(1)}h</div>
+      </div>
+      <div class="chart-label">${e.initials}</div>
+    </div>`).join('');
+  empListEl.innerHTML=empData.map(e=>`
+    <div class="emp-row">
+      <div class="emp-avatar" style="background:${e.color}">${e.initials}</div>
+      <div class="emp-info"><div class="emp-name">${e.name}</div></div>
+      <div class="emp-bar"><div class="progress-bar"><div class="progress-fill" style="width:${Math.round(e.hours/maxH*100)}%;background:${e.color}"></div></div></div>
+      <div class="emp-hours">${e.hours.toFixed(1)}h</div>
+    </div>`).join('');
+
+  // Project bars
+  const projEl=document.getElementById('report-project-list');
+  const projData=projects.map(p=>({...p,hours:entries.filter(e=>e.projectId===p.id).reduce((s,e)=>s+e.hours,0)})).filter(p=>p.hours>0);
+  const maxPH=Math.max(...projData.map(p=>p.hours),1);
+  if(!projData.length){projEl.innerHTML='<div class="empty"><div class="empty-text">Nicio înregistrare în această lună</div></div>';return}
+  projEl.innerHTML=projData.map(p=>`
+    <div class="emp-row">
+      <div style="flex:1"><div style="font-weight:500">${p.name}</div></div>
+      <div style="flex:2"><div class="progress-bar"><div class="progress-fill" style="width:${Math.round(p.hours/maxPH*100)}%;background:var(--blue)"></div></div></div>
+      <div style="font-family:var(--mono);font-size:16px;color:var(--blue);min-width:60px;text-align:right">${p.hours.toFixed(1)}h</div>
+    </div>`).join('');
+}
+
+// ═══════════════════════════════════════════════
+// UI HELPERS
+// ═══════════════════════════════════════════════
+function showView(name){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('view-'+name).classList.add('active');
+  event.currentTarget.classList.add('active');
+  renderAll();
+}
+
+function openModal(id){
+  document.getElementById(id).classList.add('open');
+  // Set today's date in date fields
+  const today=new Date().toISOString().split('T')[0];
+  document.querySelectorAll(`#${id} input[type="date"]`).forEach(el=>{if(!el.value)el.value=today});
+  renderTimer();
+}
+
+function closeModal(id){ document.getElementById(id).classList.remove('open') }
+
+document.querySelectorAll('.modal-bg').forEach(m=>m.addEventListener('click',function(e){if(e.target===this)this.classList.remove('open')}));
+
+function notify(msg,type='success'){
+  const el=document.getElementById('notif');
+  el.textContent=msg;
+  el.className=`notif notif-${type} show`;
+  setTimeout(()=>el.classList.remove('show'),3000);
+}
+
+// ═══════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════
+document.addEventListener('DOMContentLoaded',()=>{
+  document.getElementById('today-date').textContent=new Date().toLocaleDateString('ro-RO',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  document.getElementById('timer-date').value=new Date().toISOString().split('T')[0];
+  document.getElementById('report-month').addEventListener('change',renderReports);
+  renderAll();
+});
+</script>
+</body>
+</html>
